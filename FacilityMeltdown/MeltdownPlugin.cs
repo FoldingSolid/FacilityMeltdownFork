@@ -36,7 +36,7 @@ public class MeltdownPlugin : BaseUnityPlugin
 {
     internal const string modGUID = "me.loaforc.facilitymeltdown";
     internal const string modName = "FacilityMeltdown";
-    internal const string modVersion = "2.7.5";
+    internal const string modVersion = "2.7.501";
 
     internal static MeltdownPlugin instance;
     internal static ManualLogSource logger;
@@ -46,15 +46,28 @@ public class MeltdownPlugin : BaseUnityPlugin
     internal static MeltdownConfig config { get; set; }
     internal static Harmony harmony = new Harmony(modGUID);
 
+    static ConfigEntry<bool> verboseLogging;
+
+    internal static void LogVerbose(string message)
+    {
+        if (verboseLogging?.Value == true)
+            logger.LogInfo("[Verbose] " + message);
+    }
+
     void Awake()
     {
         if (instance == null) instance = this; // Signleton
         else return; // Make sure nothing else gets loaded.
         logger = BepInEx.Logging.Logger.CreateLogSource(modGUID);
 
+        verboseLogging = Config.Bind("Diagnostics", "VerboseLogging", false,
+            "Write local asset, multiplayer config, countdown audio, and detonation details to the BepInEx log.");
+        LogVerbose($"Initializing {modName} {modVersion} on Unity {Application.unityVersion}.");
+
         if (!RunLoadStep("Assets.Init", "Getting assets", () =>
         {
             assets = new MeltdownAssets();
+            LogVerbose($"Loaded facilitymeltdown bundle: {assets.facilityExplosionPrefab.name}, {assets.warnings.Length} warning clips, Geiger item {assets.geigerCounterItemDef.itemName}.");
         })) return;
         if (!RunLoadStep("LangParser.Init", "Getting possible languages", LangParser.Init)) return;
         if (!RunLoadStep("new MeltdownConfig()", "Setting up config", () => {

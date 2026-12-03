@@ -15,13 +15,19 @@ using Unity.Netcode;
 namespace FacilityMeltdown.Patches;
 [HarmonyPatch(typeof(PlayerControllerB))]
 internal static class PlayerControllerPatch {
+    [HarmonyPostfix, HarmonyPatch(nameof(PlayerControllerB.ConnectClientToPlayerObject))]
+    static void SyncConfig() {
+        MeltdownConfigSync.RegisterHandlers();
+    }
+}
+
+internal static class MeltdownConfigSync {
     const string MESSAGE_REQUEST = "meltdown_OnRequestConfigSync";
     const string MESSAGE_RECIEVE = "meltdown_OnRecieveConfigSync";
 
     const int IntSize = sizeof(int);
 
-    [HarmonyPostfix, HarmonyPatch(nameof(PlayerControllerB.ConnectClientToPlayerObject))]
-    static void SyncConfig() {
+    internal static void RegisterHandlers() {
         if(NetworkManager.Singleton.IsHost) {
             NetworkManager.Singleton.CustomMessagingManager.RegisterNamedMessageHandler(MESSAGE_REQUEST, OnRequestSync);
 
@@ -85,6 +91,7 @@ internal static class PlayerControllerPatch {
             MeltdownPlugin.logger.LogDebug($"{property.Name} => {property.GetValue(MeltdownPlugin.config)}");
         }
         
+        MeltdownPlugin.LogVerbose($"Applied {val} bytes of host config. Meltdown duration: {MeltdownPlugin.config.MeltdownTime}s.");
         MeltdownPlugin.logger.LogInfo("Successfully synced config with host.");
     }
 }

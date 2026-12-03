@@ -1,16 +1,20 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- The game and installed mods provide these assemblies at runtime. -->
+	<ItemDefinitionGroup Condition="'$(Configuration)' == 'Release'">
+		<Reference>
+			<Private>false</Private>
+		</Reference>
+	</ItemDefinitionGroup>
 	<!-- Project Properties -->
 	<PropertyGroup>
 		<TargetFramework>netstandard2.1</TargetFramework>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<LangVersion>latest</LangVersion>
 		<GameManagedPath Condition="'$(GameManagedPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</GameManagedPath>
-		<DawnLibPath Condition="'$(DawnLibPath)' == ''">C:\Users\Elias\AppData\Roaming\com.kesomannen.gale\lethal-company\profiles\Default\BepInEx\plugins\TeamXiaolan-DawnLib\DawnLib\com.github.teamxiaolan.dawnlib.dll</DawnLibPath>
-		<DiomedesPath Condition="'$(DiomedesPath)' == ''">$(MSBuildThisFileDirectory)..\Diomedes\me.loaforc.diomedes.dll</DiomedesPath>
-		<SoundApiPath Condition="'$(SoundApiPath)' == ''">C:\Users\Elias\AppData\Roaming\com.kesomannen.gale\lethal-company\profiles\Default\BepInEx\plugins\loaforc-loaforcsSoundAPI\loaforcsSoundAPI\me.loaforc.soundapi.dll</SoundApiPath>
+		<DawnLibPath Condition="'$(DawnLibPath)' == ''">$(MSBuildThisFileDirectory)..\Dependencies\com.github.teamxiaolan.dawnlib.dll</DawnLibPath>
+		<DiomedesPath Condition="'$(DiomedesPath)' == ''">$(MSBuildThisFileDirectory)..\Dependencies\me.loaforc.diomedes.dll</DiomedesPath>
+		<SoundApiPath Condition="'$(SoundApiPath)' == ''">$(MSBuildThisFileDirectory)..\Dependencies\me.loaforc.soundapi.dll</SoundApiPath>
 	</PropertyGroup>
-
 	<!-- Embed Debug Symbols for Easier Debugging -->
 	<!-- Embedded Debug -->
 	<PropertyGroup>
@@ -18,201 +22,197 @@
 		<DebugType>embedded</DebugType>
 		<PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)'))=./</PathMap>
 	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+	</PropertyGroup>
 	<ItemGroup>
-	  <None Remove="Lang\defs.json" />
-	  <Compile Remove="Integrations\LethalSettingsIntegration.cs" />
+		<None Remove="Lang\defs.json" />
+		<Compile Remove="Integrations\LethalSettingsIntegration.cs" />
 	</ItemGroup>
 	<ItemGroup>
-	  <EmbeddedResource Include="Lang\defs.json" />
+		<EmbeddedResource Include="Lang\defs.json" />
 	</ItemGroup>
-
 	<!-- Primary Package References - BepInEx and GameLibs -->
 	<ItemGroup>
 		<PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
 		<PackageReference Include="BepInEx.Core" Version="5.*" PrivateAssets="all" />
-		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" ExcludeAssets="contentFiles" PrivateAssets="all" />
 		<PackageReference Include="TeamBMX.LobbyCompatibility" Version="1.1.*" />
-		<PackageReference Include="mrov.WeatherRegistry" Publicize="true" Version="*" />
+		<PackageReference Include="mrov.WeatherRegistry" Aliases="WeatherRegistryApi" Publicize="true" Version="*" />
 	</ItemGroup>
-
 	<ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
 		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
 	</ItemGroup>
-
 	<ItemGroup>
-	  <Publicize Include="$(GameManagedPath)\Assembly-CSharp.dll" />
-	  <Reference Include="Assembly-CSharp" Publicize="true">
-	    <HintPath>$(GameManagedPath)\Assembly-CSharp.dll</HintPath>
-	  </Reference>
-	  <Reference Include="LethalConfig">
-	    <HintPath>..\Dependencies\LethalConfig.dll</HintPath>
-	  </Reference>
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\AmazingAssets.TerrainToMesh.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Assembly-CSharp-firstpass.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\ClientNetworkTransform.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\com.olegknyazev.softmask.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\DissonanceVoip.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\DunGen.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\DunGen.Integration.ASPP.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\DunGen.Integration.UnityNav.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\EasyTextEffects.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Facepunch Transport for Netcode for GameObjects.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Facepunch.Steamworks.Win64.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.AI.Navigation.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Animation.Rigging.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Animation.Rigging.DocCodeExamples.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Burst.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Burst.Unsafe.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Collections.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Collections.LowLevel.ILSupport.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.InputSystem.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.InputSystem.ForUI.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Jobs.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Mathematics.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.Common.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.MetricTypes.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetStats.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Component.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Configuration.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetStatsMonitor.Implementation.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetStatsReporting.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetworkProfiler.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Multiplayer.Tools.NetworkSolutionInterface.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Netcode.Components.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Netcode.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Networking.Transport.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.ProBuilder.Csg.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.ProBuilder.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.ProBuilder.KdTree.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.ProBuilder.Poly2Tri.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.ProBuilder.Stl.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Profiling.Core.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.RenderPipelines.Core.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.RenderPipelines.Core.ShaderLibrary.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.RenderPipelines.HighDefinition.Config.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.RenderPipelines.HighDefinition.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Authentication.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Analytics.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Components.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Configuration.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Device.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Environments.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Environments.Internal.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Internal.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Networking.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Registration.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Scheduler.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Telemetry.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Core.Threading.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.QoS.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Services.Relay.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.TextMeshPro.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.Timeline.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.VisualEffectGraph.Runtime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.CoreUtils.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.Management.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.Features.ConformanceAutomation.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.Features.MetaQuestSupport.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.Features.MockRuntime.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.Features.OculusQuestSupport.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Unity.XR.OpenXR.Features.RuntimeDebugger.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AccessibilityModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AIModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AndroidJNIModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AnimationModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ARModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AssetBundleModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.AudioModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ClothModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ClusterInputModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ClusterRendererModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ContentLoadModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.CoreModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.CrashReportingModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.DirectorModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.DSPGraphModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.GameCenterModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.GIModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.GridModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.HotReloadModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ImageConversionModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.IMGUIModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.InputLegacyModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.InputModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.JSONSerializeModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.LocalizationModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.NVIDIAModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ParticleSystemModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.PerformanceReportingModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.Physics2DModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.PhysicsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ProfilerModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.PropertiesModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.ScreenCaptureModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SharedInternalsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SpatialTracking.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SpriteMaskModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SpriteShapeModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.StreamingModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SubstanceModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.SubsystemsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TerrainModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TerrainPhysicsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TextCoreFontEngineModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TextCoreTextEngineModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TextRenderingModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TilemapModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.TLSModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UI.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UIElementsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UIModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UmbraModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityAnalyticsCommonModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityAnalyticsModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityConnectModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityCurlModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityTestProtocolModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestAssetBundleModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestTextureModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestWWWModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.VehiclesModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.VFXModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.VideoModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.VirtualTexturingModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.VRModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.WindModule.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.XR.LegacyInputHelpers.dll" />
-	  <Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.XRModule.dll" />
-	  <Reference Include="DawnLib">
-	    <HintPath>$(DawnLibPath)</HintPath>
-	  </Reference>
-	  <Reference Include="Diomedes">
-	    <HintPath>$(DiomedesPath)</HintPath>
-	  </Reference>
-	  <Reference Include="Newtonsoft.Json">
-	    <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\Newtonsoft.Json.dll</HintPath>
-	  </Reference>
-	  <Reference Include="SoundAPI">
-	    <HintPath>$(SoundApiPath)</HintPath>
-	  </Reference>
+		<None Include="..\Assets\facilitymeltdown" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<Publicize Include="$(GameManagedPath)\Assembly-CSharp.dll" />
+		<Reference Include="$(GameManagedPath)\Assembly-CSharp.dll" Publicize="true" />
+		<Reference Include="LethalConfig">
+			<HintPath>..\Dependencies\LethalConfig.dll</HintPath>
+		</Reference>
+		<Reference Include="$(GameManagedPath)\AmazingAssets.TerrainToMesh.dll" />
+		<Reference Include="$(GameManagedPath)\Assembly-CSharp-firstpass.dll" />
+		<Reference Include="$(GameManagedPath)\ClientNetworkTransform.dll" />
+		<Reference Include="$(GameManagedPath)\com.olegknyazev.softmask.dll" />
+		<Reference Include="$(GameManagedPath)\DissonanceVoip.dll" />
+		<Reference Include="$(GameManagedPath)\DunGen.dll" />
+		<Reference Include="$(GameManagedPath)\DunGen.Integration.ASPP.dll" />
+		<Reference Include="$(GameManagedPath)\DunGen.Integration.UnityNav.dll" />
+		<Reference Include="$(GameManagedPath)\EasyTextEffects.dll" />
+		<Reference Include="$(GameManagedPath)\Facepunch Transport for Netcode for GameObjects.dll" />
+		<Reference Include="$(GameManagedPath)\Facepunch.Steamworks.Win64.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.AI.Navigation.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Animation.Rigging.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Animation.Rigging.DocCodeExamples.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Burst.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Burst.Unsafe.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Collections.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Collections.LowLevel.ILSupport.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.InputSystem.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.InputSystem.ForUI.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Jobs.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Mathematics.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.Common.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.MetricTypes.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetStats.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetStatsMonitor.Component.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetStatsMonitor.Configuration.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetStatsMonitor.Implementation.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetStatsReporting.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetworkProfiler.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Multiplayer.Tools.NetworkSolutionInterface.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Netcode.Components.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Netcode.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Networking.Transport.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.ProBuilder.Csg.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.ProBuilder.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.ProBuilder.KdTree.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.ProBuilder.Poly2Tri.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.ProBuilder.Stl.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Profiling.Core.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.RenderPipelines.Core.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.RenderPipelines.Core.ShaderLibrary.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.RenderPipelines.HighDefinition.Config.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.RenderPipelines.HighDefinition.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Authentication.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Analytics.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Components.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Configuration.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Device.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Environments.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Environments.Internal.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Internal.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Networking.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Registration.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Scheduler.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Telemetry.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Core.Threading.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.QoS.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Services.Relay.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.TextMeshPro.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.Timeline.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.VisualEffectGraph.Runtime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.CoreUtils.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.Management.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.Features.ConformanceAutomation.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.Features.MetaQuestSupport.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.Features.MockRuntime.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.Features.OculusQuestSupport.dll" />
+		<Reference Include="$(GameManagedPath)\Unity.XR.OpenXR.Features.RuntimeDebugger.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AccessibilityModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AIModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AndroidJNIModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AnimationModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ARModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AssetBundleModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.AudioModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ClothModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ClusterInputModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ClusterRendererModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ContentLoadModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.CoreModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.CrashReportingModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.DirectorModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.DSPGraphModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.GameCenterModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.GIModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.GridModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.HotReloadModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ImageConversionModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.IMGUIModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.InputLegacyModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.InputModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.JSONSerializeModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.LocalizationModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.NVIDIAModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ParticleSystemModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.PerformanceReportingModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.Physics2DModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.PhysicsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ProfilerModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.PropertiesModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.ScreenCaptureModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SharedInternalsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SpatialTracking.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SpriteMaskModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SpriteShapeModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.StreamingModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SubstanceModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.SubsystemsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TerrainModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TerrainPhysicsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TextCoreFontEngineModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TextCoreTextEngineModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TextRenderingModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TilemapModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.TLSModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UI.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UIElementsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UIModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UmbraModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityAnalyticsCommonModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityAnalyticsModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityConnectModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityCurlModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityTestProtocolModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityWebRequestAssetBundleModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityWebRequestAudioModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityWebRequestModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityWebRequestTextureModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.UnityWebRequestWWWModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.VehiclesModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.VFXModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.VideoModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.VirtualTexturingModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.VRModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.WindModule.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.XR.LegacyInputHelpers.dll" />
+		<Reference Include="$(GameManagedPath)\UnityEngine.XRModule.dll" />
+		<Reference Include="DawnLib">
+			<HintPath>$(DawnLibPath)</HintPath>
+		</Reference>
+		<Reference Include="Diomedes">
+			<HintPath>$(DiomedesPath)</HintPath>
+		</Reference>
+		<Reference Include="Newtonsoft.Json">
+			<HintPath>$(GameManagedPath)\Newtonsoft.Json.dll</HintPath>
+		</Reference>
+		<Reference Include="SoundAPI">
+			<HintPath>$(SoundApiPath)</HintPath>
+		</Reference>
 	</ItemGroup>
-
 	<Target Name="RestoreLocalTools" BeforeTargets="Build">
 		<Exec Command="dotnet tool restore" />
 	</Target>
-
 	<Target Name="NetcodePatcher" AfterTargets="Build">
 		<Message Importance="high" Text="Doing Netcode Patcher stuff." />
-		<!--
-    <NetcodePatch Include="$(TargetPath)" />
-    -->
 		<Exec Command="dotnet tool run netcode-patch &quot;$(TargetPath)&quot; &quot;$(GameManagedPath)\Assembly-CSharp.dll&quot; &quot;$(GameManagedPath)\Unity.Netcode.Runtime.dll&quot; &quot;$(GameManagedPath)\UnityEngine.CoreModule.dll&quot;" />
+		<Delete Condition="'$(Configuration)' == 'Release'"
+			Files="$(TargetDir)$(TargetName)_original$(TargetExt)" />
 	</Target>
 </Project>

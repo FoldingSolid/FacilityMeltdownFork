@@ -9,7 +9,7 @@ using UnityEngine.Events;
 namespace FacilityMeltdown.Behaviours;
 public class MeltdownEvents : MonoBehaviour {
     [SerializeField]
-    UnityEvent OnMeltdownStart;
+    UnityEvent OnMeltdownStart = new();
 
     [System.Serializable]
     public class Marker {

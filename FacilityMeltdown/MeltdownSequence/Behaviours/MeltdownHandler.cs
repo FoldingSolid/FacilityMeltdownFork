@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -33,13 +33,13 @@ public class MeltdownHandler : NetworkBehaviour
 
     internal float meltdownTimer;
     bool meltdownStarted = false;
-    float nextCountdownShakeTime;
+    bool detonated;
     internal LungProp causingLungProp;
 
     GameObject explosion, shockwave;
 
     [SerializeField]
-    AudioSource meltdownMusic, warningSource;
+    AudioSource meltdownMusic = null, warningSource = null;
 
     Vector3 effectOrigin => MeltdownMoonMapper.Instance.EffectOrigin;
 
@@ -89,6 +89,7 @@ public class MeltdownHandler : NetworkBehaviour
 
         Duration = duration;
         meltdownTimer = Duration;
+        MeltdownPlugin.LogVerbose($"Countdown: {duration}s, music {meltdownMusic.clip?.name}, volume {MeltdownPlugin.config.MusicVolume}%.");
 
         if (MeltdownPlugin.config.ShowCountdownTimer && !TryGetComponent<MeltdownCountdownTimer>(out _))
         {
@@ -388,7 +389,6 @@ public class MeltdownHandler : NetworkBehaviour
         }
 
         meltdownTimer -= Time.deltaTime;
-        UpdateCountdownScreenShake();
 
         if (meltdownTimer <= 3 && !shipManager.shipIsLeaving)
         {
@@ -403,36 +403,14 @@ public class MeltdownHandler : NetworkBehaviour
             if (explosionPrefab == null)
                 explosionPrefab = MeltdownPlugin.assets.facilityExplosionPrefab;
 
-            explosion = Instantiate(explosionPrefab);
-            explosion.transform.position = effectOrigin;
+            detonated = true;
+            MeltdownPlugin.LogVerbose($"Detonation at {effectOrigin}, prefab {explosionPrefab.name}, camera shake {MeltdownPlugin.config.ScreenShake}.");
+            explosion = Instantiate(explosionPrefab, effectOrigin, explosionPrefab.transform.rotation);
             if (!explosion.TryGetComponent<FacilityExplosionHandler>(out var _))
             {
                 explosion.AddComponent<FacilityExplosionHandler>();
             }
         }
-    }
-
-    // This is deliberately independent of the intermittent environmental shakes.
-    // It establishes a reliable sense of increasing instability during the latter
-    // half of every meltdown, while the duration snapshot keeps all clients aligned.
-    void UpdateCountdownScreenShake()
-    {
-        if (!MeltdownPlugin.config.ScreenShake || Duration <= 0 || Progress < 0.5f || Time.time < nextCountdownShakeTime)
-            return;
-
-        float intensity = Mathf.InverseLerp(0.5f, 1f, Progress);
-        ScreenShakeType shake = intensity switch
-        {
-            < 0.33f => ScreenShakeType.Small,
-            < 0.7f => ScreenShakeType.Big,
-            _ => ScreenShakeType.VeryStrong
-        };
-
-        HUDManager.Instance.ShakeCamera(shake);
-
-        // Start with occasional tremors at the halfway point, then approach a
-        // rapid, violent rumble as the reactor reaches critical state.
-        nextCountdownShakeTime = Time.time + Mathf.Lerp(4f, 0.45f, intensity);
     }
 
     IEnumerator ShipTakeOff()
@@ -453,9 +431,9 @@ public class MeltdownHandler : NetworkBehaviour
         startMatchLever.leverAnimatorObject.SetBool("pullLever", false);
         shipManager.ShipLeave();
         yield return new WaitForSeconds(1.5f);
-        shipManager.SetSpectateCameraToGameOverMode(true, null);
         if (GameNetworkManager.Instance.localPlayerController.isPlayerDead)
         {
+            shipManager.SetSpectateCameraToGameOverMode(true, null);
             GameNetworkManager.Instance.localPlayerController.SetSpectatedPlayerEffects(true);
         }
         yield return new WaitForSeconds(1f);
@@ -467,6 +445,6 @@ public class MeltdownHandler : NetworkBehaviour
 
     public bool HasExplosionOccured()
     {
-        return explosion != null;
+        return detonated;
     }
 }

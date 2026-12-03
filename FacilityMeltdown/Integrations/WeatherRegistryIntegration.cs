@@ -1,7 +1,8 @@
-﻿using System.Runtime.CompilerServices;
+extern alias WeatherRegistryApi;
+using System.Runtime.CompilerServices;
 using BepInEx.Bootstrap;
 using FacilityMeltdown.Config;
-using WeatherRegistry;
+using WeatherRegistryApi::WeatherRegistry;
 
 namespace FacilityMeltdown.Integrations;
 
