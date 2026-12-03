@@ -51,7 +51,7 @@ namespace FacilityMeltdown.Config
 
         [ConfigDesc("Lowest possible apparatus scrap value when the override is enabled, before any optional WeatherRegistry multiplier. Set this equal to ApparatusValueMax for a fixed value.")]
         [ConfigRange(0, 1000)]
-        public int ApparatusValueMin { get; private set; } = 240;
+        public int ApparatusValueMin { get; private set; } = 120;
 
         [ConfigDesc("Highest possible apparatus scrap value when the override is enabled, before any optional WeatherRegistry multiplier. The selected value is inclusive and is deterministic for the current moon.")]
         [ConfigRange(0, 1000)]
