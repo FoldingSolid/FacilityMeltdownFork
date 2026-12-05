@@ -26,6 +26,10 @@ source = "./Assets/facilitymeltdown"
 target = "./plugins/FacilityMeltdown/facilitymeltdown"
 
 [[build.copy]]
+source = "./Assets/facilitymeltdownfork"
+target = "./plugins/FacilityMeltdown/facilitymeltdownfork"
+
+[[build.copy]]
 source = "./Thunderstore/CHANGELOG.md"
 target = "./CHANGELOG.md"
 

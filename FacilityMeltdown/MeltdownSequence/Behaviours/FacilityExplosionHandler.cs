@@ -24,7 +24,7 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
             // Some moon-specific explosion prefabs place the fog on a child object.
             // It is cosmetic, so continue safely if the prefab does not include it.
             internalFog = GetComponentInChildren<LocalVolumetricFog>(true);
-            if (internalFog == null)
+            if (internalFog == null && MeltdownPlugin.companion == null)
             {
                 MeltdownPlugin.logger.LogWarning("Explosion prefab has no volumetric fog; continuing without the expanding fog effect.");
             }

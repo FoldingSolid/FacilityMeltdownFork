@@ -14,12 +14,13 @@ using JetBrains.Annotations;
 using Newtonsoft.Json.Linq;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.AI;
 using UnityEngine.Experimental.AI;
-using UnityEngine.Rendering.HighDefinition;
 using Random = UnityEngine.Random;
 
 namespace FacilityMeltdown.MeltdownSequence.Behaviours;
+
 public class MeltdownHandler : NetworkBehaviour
 {
     public float TimeLeftUntilMeltdown => meltdownTimer;
@@ -36,7 +37,15 @@ public class MeltdownHandler : NetworkBehaviour
     bool detonated;
     internal LungProp causingLungProp;
 
-    GameObject explosion, shockwave;
+    GameObject explosion, legacyShockwave;
+    readonly List<GameObject> countdownWaves = new List<GameObject>();
+    GameObject companionVisual;
+    AudioSource[] locationMusic;
+    readonly float[] mixWeights = new float[3];
+    readonly bool[] musicStarted = new bool[3];
+    float previousTimeLeft;
+    float seekGain = 1f;
+    bool pendingMusicSeek;
 
     [SerializeField]
     AudioSource meltdownMusic = null, warningSource = null;
@@ -89,7 +98,9 @@ public class MeltdownHandler : NetworkBehaviour
 
         Duration = duration;
         meltdownTimer = Duration;
-        MeltdownPlugin.LogVerbose($"Countdown: {duration}s, music {meltdownMusic.clip?.name}, volume {MeltdownPlugin.config.MusicVolume}%.");
+        if (MeltdownPlugin.companion != null)
+            StartLocationMusic();
+        MeltdownPlugin.LogVerbose($"Countdown: {duration}s, audio {(locationMusic == null ? "original" : "companion")}, volume {MeltdownPlugin.config.MusicVolume}%.");
 
         if (MeltdownPlugin.config.ShowCountdownTimer && !TryGetComponent<MeltdownCountdownTimer>(out _))
         {
@@ -157,12 +168,9 @@ public class MeltdownHandler : NetworkBehaviour
                     return MeltdownEffects.WithRandomDelay(
                         () =>
                         {
-                            if (shockwave != null) GameObject.Destroy(shockwave);
-
-                            shockwave = GameObject.Instantiate(MeltdownPlugin.assets.shockwavePrefab);
-                            shockwave.transform.position = effectOrigin;
+                            SpawnCountdownShockwave();
                         }
-                    , 25, 35);
+                    , 5, 10);
                 }
             )
         );
@@ -356,6 +364,42 @@ public class MeltdownHandler : NetworkBehaviour
         }
         return dialogue;
     }
+    void SpawnCountdownShockwave()
+    {
+        Vector3 origin = effectOrigin;
+        var companionPrefab = MeltdownPlugin.companion?.Visual;
+        Transform wavePrefab = companionPrefab != null
+            ? companionPrefab.transform.Find("BigShockWave")
+            : null;
+
+        if (wavePrefab == null || !wavePrefab.TryGetComponent<ParticleSystemRenderer>(out _))
+        {
+            var legacyPrefab = MeltdownPlugin.assets.shockwavePrefab;
+            if (legacyShockwave != null)
+                Destroy(legacyShockwave);
+            legacyShockwave = Instantiate(legacyPrefab, origin, legacyPrefab.transform.rotation);
+            return;
+        }
+
+        var wave = new GameObject("FacilityMeltdownCountdownShockwave");
+        wave.transform.position = origin;
+        var waveInstance = Instantiate(wavePrefab, wave.transform, false);
+        var particles = waveInstance.GetComponent<ParticleSystem>();
+        wave.AddComponent<Shockwave>();
+        countdownWaves.Add(wave);
+        StartCoroutine(CleanUpCountdownWave(wave, particles));
+    }
+
+    IEnumerator CleanUpCountdownWave(GameObject wave, ParticleSystem particles)
+    {
+        yield return null;
+        while (particles && particles.IsAlive(true))
+            yield return null;
+
+        countdownWaves.Remove(wave);
+        if (wave)
+            Destroy(wave);
+    }
 
     void OnDisable()
     {
@@ -366,8 +410,17 @@ public class MeltdownHandler : NetworkBehaviour
         Instance = null;
         if (explosion != null)
             Destroy(explosion);
-        if (shockwave != null)
-            Destroy(shockwave);
+        if (companionVisual != null)
+            Destroy(companionVisual);
+        StopLocationMusic();
+        if (legacyShockwave != null)
+            Destroy(legacyShockwave);
+        foreach (var wave in countdownWaves)
+        {
+            if (wave)
+                Destroy(wave);
+        }
+        countdownWaves.Clear();
 
         if (!meltdownStarted)
         {
@@ -381,14 +434,13 @@ public class MeltdownHandler : NetworkBehaviour
         if (HasExplosionOccured()) return;
         StartOfRound shipManager = StartOfRound.Instance;
 
-        meltdownMusic.volume = MeltdownPlugin.config.MusicVolume / 100f;
-
-        if (!Player.isInsideFactory && !MeltdownPlugin.config.MusicPlaysOutside)
-        {
-            meltdownMusic.volume = 0;
-        }
-
         meltdownTimer -= Time.deltaTime;
+        float volume = MeltdownPlugin.config.MusicVolume / 100f;
+        bool audible = Player.isInsideFactory || MeltdownPlugin.config.MusicPlaysOutside;
+        if (locationMusic != null)
+            UpdateLocationMusic(audible ? volume : 0f);
+        else
+            meltdownMusic.volume = audible ? volume : 0f;
 
         if (meltdownTimer <= 3 && !shipManager.shipIsLeaving)
         {
@@ -398,19 +450,161 @@ public class MeltdownHandler : NetworkBehaviour
         if (meltdownTimer <= 0)
         {
             meltdownMusic.Stop();
+            StopLocationMusic();
+            if (locationMusic != null) warningSource.Stop();
 
             GameObject explosionPrefab = MeltdownMoonMapper.Instance.explosionPrefab;
+            detonated = true;
+            if (explosionPrefab == null && MeltdownPlugin.companion != null)
+            {
+                // The damage radius scales its own transform every frame. Keep the VFX at authored scale.
+                explosion = new GameObject("FacilityMeltdownBlast");
+                explosion.transform.position = effectOrigin;
+                explosion.AddComponent<FacilityExplosionHandler>();
+                var visual = MeltdownPlugin.companion.Visual;
+                companionVisual = Instantiate(visual, effectOrigin, visual.transform.rotation);
+                StartCoroutine(CleanUpVisual(companionVisual));
+                PlayBlast();
+                PlayPrefabDetonationAudio(companionVisual);
+                return;
+            }
+
             if (explosionPrefab == null)
                 explosionPrefab = MeltdownPlugin.assets.facilityExplosionPrefab;
-
-            detonated = true;
             MeltdownPlugin.LogVerbose($"Detonation at {effectOrigin}, prefab {explosionPrefab.name}, camera shake {MeltdownPlugin.config.ScreenShake}.");
             explosion = Instantiate(explosionPrefab, effectOrigin, explosionPrefab.transform.rotation);
             if (!explosion.TryGetComponent<FacilityExplosionHandler>(out var _))
             {
                 explosion.AddComponent<FacilityExplosionHandler>();
             }
+            // A moon override can supply its own detonation sound.
+            if (MeltdownPlugin.companion != null &&
+                !explosion.GetComponentsInChildren<AudioSource>().Any(source => source.enabled && source.clip && (source.playOnAwake || source.isPlaying)))
+                PlayBlast();
         }
+    }
+
+    static int ListenerZone => Player.isInHangarShipRoom ? CompanionAssets.Ship :
+    Player.isInsideFactory ? CompanionAssets.Inside : CompanionAssets.Outside;
+
+    void StartLocationMusic()
+    {
+        var clips = MeltdownPlugin.companion.Countdown;
+        locationMusic = new AudioSource[clips.Length];
+        mixWeights[ListenerZone] = 1f;
+        previousTimeLeft = meltdownTimer;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            var source = i == 0 ? meltdownMusic : meltdownMusic.gameObject.AddComponent<AudioSource>();
+            source.Stop();
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f;
+            source.volume = 0f;
+            source.outputAudioMixerGroup = meltdownMusic.outputAudioMixerGroup;
+            source.clip = clips[i];
+            locationMusic[i] = source;
+        }
+    }
+
+    void UpdateLocationMusic(float volume)
+    {
+        // On early departure, silence the old passage before seeking all three mixes.
+        if (Mathf.Abs(previousTimeLeft - Time.deltaTime - meltdownTimer) > 0.1f)
+            pendingMusicSeek = true;
+        previousTimeLeft = meltdownTimer;
+        float fadeSeconds = pendingMusicSeek ? 0.18f : 0.30f;
+        seekGain = Mathf.MoveTowards(seekGain, pendingMusicSeek ? 0f : 1f, Time.deltaTime / fadeSeconds);
+        bool seekNow = pendingMusicSeek && seekGain == 0f;
+        if (seekNow) pendingMusicSeek = false;
+        int zone = ListenerZone;
+        for (int i = 0; i < locationMusic.Length; i++)
+        {
+            var source = locationMusic[i];
+            mixWeights[i] = Mathf.MoveTowards(mixWeights[i], i == zone ? 1f : 0f, Time.deltaTime / 0.3f);
+            source.volume = mixWeights[i] * volume * seekGain;
+            float offset = MeltdownPlugin.companion.Countdown[i].length - meltdownTimer;
+            if (offset < 0 || meltdownTimer <= 0 || (musicStarted[i] && !seekNow)) continue;
+            if (!musicStarted[i])
+            {
+                source.Play();
+                musicStarted[i] = true;
+            }
+            if (source.clip && offset < source.clip.length)
+                source.time = offset;
+        }
+    }
+
+    void StopLocationMusic()
+    {
+        if (locationMusic == null) return;
+        foreach (var source in locationMusic)
+            if (source) source.Stop();
+    }
+
+    void PlayPrefabDetonationAudio(GameObject visual)
+    {
+        const float shockwaveDelay = 5f;
+
+        Transform audioRoot = visual.transform.Find("DetonationAudio");
+        if (audioRoot == null)
+            return; // An older bundle can still play its LethalResonance clip.
+
+        var explosion = audioRoot.Find("Explosion")?.GetComponent<AudioSource>();
+        var shockwave = audioRoot.Find("Distant")?.GetComponent<AudioSource>();
+
+        if (!explosion || !explosion.clip || !shockwave || !shockwave.clip)
+        {
+            MeltdownPlugin.logger.LogWarning(
+                "DetonationAudio needs an Explosion and a Distant AudioSource with clips assigned.");
+            return;
+        }
+
+        // Let both clips finish even if the visual is cleaned up during ship departure.
+        audioRoot.SetParent(null, true);
+
+        float volume = MeltdownPlugin.config.MusicVolume / 100f;
+        var mixer = meltdownMusic.outputAudioMixerGroup;
+        explosion.volume *= volume;
+        shockwave.volume *= volume;
+        shockwave.gameObject.AddComponent<DistantGain>();
+        explosion.outputAudioMixerGroup = mixer;
+        shockwave.outputAudioMixerGroup = mixer;
+
+        double detonationTime = AudioSettings.dspTime;
+        double distantStart = detonationTime + shockwaveDelay;
+
+        explosion.Play();
+        shockwave.PlayScheduled(distantStart);
+
+        var geiger = audioRoot.gameObject.AddComponent<ShipGeigerAudio>();
+        geiger.Begin(mixer, volume, detonationTime);
+
+        float audioLifetime = Mathf.Max(explosion.clip.length, shockwaveDelay + shockwave.clip.length);
+        audioLifetime = Mathf.Max(audioLifetime, ShipGeigerAudio.Duration);
+        Destroy(audioRoot.gameObject, audioLifetime + 0.1f);
+    }
+
+    void PlayBlast()
+    {
+        // Detached so ship departure/handler cleanup does not cut off the tail.
+        var audio = new GameObject("MeltdownDetonation");
+        var source = audio.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = meltdownMusic.outputAudioMixerGroup;
+        source.spatialBlend = 0f;
+        source.volume = MeltdownPlugin.config.MusicVolume / 100f;
+        source.clip = MeltdownPlugin.companion.Blast[ListenerZone];
+        source.Play();
+        Destroy(audio, source.clip.length + 0.1f);
+    }
+
+    static IEnumerator CleanUpVisual(GameObject visual)
+    {
+        var particles = visual.GetComponent<ParticleSystem>();
+        yield return null;
+        while (visual && particles && particles.IsAlive(true))
+            yield return null;
+        if (visual) Destroy(visual);
     }
 
     IEnumerator ShipTakeOff()
@@ -446,5 +640,94 @@ public class MeltdownHandler : NetworkBehaviour
     public bool HasExplosionOccured()
     {
         return detonated;
+    }
+}
+
+internal sealed class ShipGeigerAudio : MonoBehaviour
+{
+    private const float HoldSeconds = 10f;
+    private const float FadeSeconds = 10f;
+    internal const float Duration = HoldSeconds + FadeSeconds;
+
+    internal void Begin(AudioMixerGroup mixer, float volume, double detonationTime)
+    {
+        var first = CreateSource(mixer, volume);
+        var second = CreateSource(mixer, volume);
+
+        double endTime = detonationTime + Duration;
+        StartCoroutine(PlayGeiger(first, second, volume, detonationTime, endTime, FadeSeconds));
+    }
+
+    private AudioSource CreateSource(AudioMixerGroup mixer, float volume)
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.outputAudioMixerGroup = mixer;
+        source.volume = volume;
+        source.spatialBlend = 0f;
+        return source;
+    }
+
+    private static AudioClip PickClip()
+    {
+        return Random.value < 0.5f
+            ? MeltdownPlugin.assets.mediumRadiation
+            : MeltdownPlugin.assets.highRadiation;
+    }
+
+    private static IEnumerator PlayGeiger(
+        AudioSource first,
+        AudioSource second,
+        float volume,
+        double detonationTime,
+        double endTime,
+        double fadeSeconds)
+    {
+        first.clip = PickClip();
+        first.Play();
+
+        // Queue the next clip on the other source before the current one ends.
+        var nextSource = second;
+        double nextStart = detonationTime + first.clip.length;
+        double queueAfter = detonationTime;
+
+        while (AudioSettings.dspTime < endTime)
+        {
+            double now = AudioSettings.dspTime;
+
+            if (now >= queueAfter && nextStart < endTime)
+            {
+                var clip = PickClip();
+                nextSource.clip = clip;
+                nextSource.PlayScheduled(nextStart);
+
+                if (nextStart + clip.length > endTime)
+                    nextSource.SetScheduledEndTime(endTime);
+
+                queueAfter = nextStart;
+                nextStart += clip.length;
+                nextSource = nextSource == first ? second : first;
+            }
+
+            float gain = Mathf.Clamp01((float)((endTime - now) / fadeSeconds));
+            first.volume = volume * gain;
+            second.volume = volume * gain;
+            yield return null;
+        }
+
+        first.Stop();
+        second.Stop();
+    }
+}
+
+internal sealed class DistantGain : MonoBehaviour
+{
+    private const float Gain = 2f;
+
+    private void OnAudioFilterRead(float[] data, int channels)
+    {
+        for (int i = 0; i < data.Length; i++)
+            data[i] *= Gain;
     }
 }

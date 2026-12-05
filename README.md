@@ -2,7 +2,7 @@
 
 The apparatus was vital to the facility reactor—and you just took it out.
 
-Removing it begins a facility-wide self-destruct sequence. Escape to the ship before the reactor explodes, or be caught in the fireball. The default countdown is two minutes, but the host can configure it from 60 to 300 seconds.
+Removing it begins a facility-wide self-destruct sequence. Escape to the ship before the reactor explodes, or be caught in the fireball. The default countdown is two minutes, but the host can configure it from 60 to 120 seconds.
 
 This fork is migrated for Lethal Company v81 and is intended as a drop-in replacement for the original Facility Meltdown. It works with vanilla content, most custom moons, and interiors.
 
@@ -12,7 +12,7 @@ Some custom moon creators do not set up lighting in the same way as vanilla moon
 
 ## Credits
 
-Music and voice lines come from portal 2.
+LethalResonance supplies the fork's default countdown, warning, and detonation audio. The original bundle includes music and voice lines from Portal 2.
 
 ## What this mod adds
 
@@ -23,6 +23,8 @@ Music and voice lines come from portal 2.
 - A Mirage compatibility fix: unsupported masked-enemy entries are ignored safely instead of preventing the sequence from starting.
 
 ## Custom sounds
+
+Keep both `facilitymeltdown` and `facilitymeltdownfork` next to `FacilityMeltdown.dll`. The companion bundle supplies the default explosion visual and switches the countdown mix as you move between the facility, outdoors, and the ship. If the companion bundle fails to load, the mod uses the original effects and audio.
 
 [loaforc&#39;s SoundAPI](https://thunderstore.io/c/lethal-company/p/loaforc/loaforcsSoundAPI/) is optional. When installed, it can replace the meltdown music and warning voices through the included mappings and exposes meltdown-state conditions for sound packs. The fork includes its normal music, announcements, shockwave, and explosion sounds without SoundAPI.
 

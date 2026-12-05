@@ -11,8 +11,10 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace FacilityMeltdown {
-    internal class MeltdownAssets() : AssetBundleLoader<MeltdownAssets>("facilitymeltdown") {
+namespace FacilityMeltdown
+{
+    internal class MeltdownAssets() : AssetBundleLoader<MeltdownAssets>("facilitymeltdown")
+    {
 
 
         [LoadFromBundle("meltdownmusic.mp3")]
@@ -20,6 +22,12 @@ namespace FacilityMeltdown {
 
         [LoadFromBundle("shockwave.mp3")]
         public AudioClip shockwave { get; private set; }
+
+        [LoadFromBundle("medium radiation.ogg")]
+        public AudioClip mediumRadiation { get; private set; }
+
+        [LoadFromBundle("high radiation.ogg")]
+        public AudioClip highRadiation { get; private set; }
 
         [LoadFromBundle("FacilityExplosion.prefab")]
         public GameObject facilityExplosionPrefab { get; private set; }
@@ -50,7 +58,8 @@ namespace FacilityMeltdown {
 
         // hacky solution cause i couldnt care less
 
-        protected override void FinishLoadingAssets(AssetBundle bundle) {
+        protected override void FinishLoadingAssets(AssetBundle bundle)
+        {
 
             warnings = [
                 LoadAsset < AudioClip >(bundle, "warning1.mp3"),

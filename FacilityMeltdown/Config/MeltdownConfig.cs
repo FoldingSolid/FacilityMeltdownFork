@@ -21,8 +21,8 @@ using System.IO;
 
 namespace FacilityMeltdown.Config
 {
-    
-    
+
+
     internal class MeltdownConfig : LoafSyncedConfig<MeltdownConfig>
     {
 
@@ -71,7 +71,7 @@ namespace FacilityMeltdown.Config
         [ConfigDesc("Make juvenile Maneaters cry and flee from the apparatus when the meltdown starts.")]
         public bool ScareBabyManeaters { get; private set; } = true;
 
-        [ConfigDesc("Set the remaining countdown to 3 seconds when the ship leaves so the explosion resolves promptly.")]
+        [ConfigDesc("Set the remaining countdown to 5 seconds when the ship leaves so the explosion resolves promptly.")]
         public bool ShortenMeltdownTimerOnShipLeave { get; private set; } = true;
 
 
@@ -89,15 +89,15 @@ namespace FacilityMeltdown.Config
         [ConfigGroup("Integrations")]
         [ConfigDesc("Apply WeatherRegistry's current scrap-value multiplier to the overridden apparatus value. Has no effect unless WeatherRegistry is installed.")]
         public bool WeatherRegistryIntegration { get; private set; } = true;
-        
+
         [ConfigGroup("GameBalance")]
         [ConfigDesc("Length of the meltdown sequence in seconds. Changes apply to the next meltdown; an active countdown keeps its original duration.")]
-        [ConfigRange(60, 5 * 60)]
+        [ConfigRange(60, 120)]
         [RequiresRestart(false)]
         public int MeltdownTime { get; private set; } = 120;
 
         [ConfigGroup("Audio")]
-        [ConfigDesc("Volume percentage for the meltdown music and warning announcements.")]
+        [ConfigDesc("Volume percentage for meltdown music, warning announcements, and companion detonation audio.")]
         [ConfigRange(0, 100)]
         [RequiresRestart(false)]
         public int MusicVolume { get; private set; } = 100;
@@ -172,7 +172,7 @@ namespace FacilityMeltdown.Config
                 property.SetValue(this, destinationEntry.Value);
             }
         }
-        
+
         public List<string> GetDisallowedEnemies()
         {
             return DisallowedEnemies.Split(',')

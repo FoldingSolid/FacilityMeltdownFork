@@ -140,7 +140,8 @@ public static class MeltdownEffects
     {
         source.volume = MeltdownPlugin.config.MusicVolume / 100f;
 
-        AudioClip sound = MeltdownPlugin.assets.warnings[UnityEngine.Random.Range(0, MeltdownPlugin.assets.warnings.Length)];
+        AudioClip sound = MeltdownPlugin.companion?.Warning ??
+            MeltdownPlugin.assets.warnings[UnityEngine.Random.Range(0, MeltdownPlugin.assets.warnings.Length)];
         source.clip = sound;
         source.Play();
 

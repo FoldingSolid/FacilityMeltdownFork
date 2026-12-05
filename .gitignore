@@ -13,5 +13,6 @@ FacilityMeltdown.sln.DotSettings.user
 .idea/
 FacilityMeltdown.csproj.user
 Assets/*
+!Assets/facilitymeltdownfork
 FacilityMeltdown/FacilityMeltdown.csproj.user
-/Unity/
+/FacilityMeltdownForkUnity/

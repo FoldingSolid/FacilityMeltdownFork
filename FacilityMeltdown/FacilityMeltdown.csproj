@@ -45,6 +45,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<None Include="..\Assets\facilitymeltdown" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\Assets\facilitymeltdownfork" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
 		<Publicize Include="$(GameManagedPath)\Assembly-CSharp.dll" />
 		<Reference Include="$(GameManagedPath)\Assembly-CSharp.dll" Publicize="true" />
 		<Reference Include="LethalConfig">

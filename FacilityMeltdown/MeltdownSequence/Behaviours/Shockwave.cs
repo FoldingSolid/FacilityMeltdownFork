@@ -15,7 +15,8 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
         float size = 0;
 
         AudioSource sound;
-        Renderer renderer;
+        Renderer waveRenderer;
+        bool scaleLegacyMesh;
 
         void Awake()
         {
@@ -24,23 +25,29 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
             sound.spatialBlend = 0;
             sound.loop = false;
 
-            renderer = GetComponent<Renderer>();
+            waveRenderer = GetComponent<Renderer>();
+            scaleLegacyMesh = waveRenderer != null;
+
+            if (!scaleLegacyMesh)
+                waveRenderer = GetComponentInChildren<ParticleSystemRenderer>();
         }
 
         void Update()
         {
             PlayerControllerB player = GameNetworkManager.Instance.localPlayerController;
 
-            size += Time.deltaTime * 100;
-            transform.localScale = Vector3.one * size;
+            size += Time.deltaTime * 50f;
+
+            if (scaleLegacyMesh)
+                transform.localScale = Vector3.one * size;
 
             if (player.isInsideFactory)
             {
-                renderer.enabled = false;
+                waveRenderer.enabled = false;
             }
             else
             {
-                renderer.enabled = true;
+                waveRenderer.enabled = true;
                 if (PlayerIsInsideShockwave() && !localPlayerCameraShake && MeltdownPlugin.config.ScreenShake)
                 {
                     ScreenShake();

@@ -1,11 +1,20 @@
 {
   "FacilityMeltdown:music": [
-    "MeltdownHandler:MeltdownMusic:meltdownMusic"
+    "MeltdownHandler:MeltdownMusic:meltdownMusic",
+    "MeltdownHandler:MeltdownMusic:V2Adjusted_InsideMeltdown",
+    "MeltdownHandler:MeltdownMusic:V2Adjusted_OutsideMeltdown",
+    "MeltdownHandler:MeltdownMusic:V2Adjusted_ShipMeltdown"
   ],
   "FacilityMeltdown:warning_voice": [
     "MeltdownHandler:WarningVoice:warning1",
     "MeltdownHandler:WarningVoice:warning2",
     "MeltdownHandler:WarningVoice:warning3",
-    "MeltdownHandler:WarningVoice:warning4"
+    "MeltdownHandler:WarningVoice:warning4",
+    "MeltdownHandler:WarningVoice:Warning"
+  ],
+  "FacilityMeltdown:explosion": [
+    "MeltdownDetonation:V2Adjusted_InsideMeltdown_Explosion",
+    "MeltdownDetonation:V2Adjusted_OutsideMeltdown_Explosion",
+    "MeltdownDetonation:V2Adjusted_ShipMeltdown_Explosion"
   ]
 }

@@ -11,7 +11,8 @@ internal static class StartMatchLeverPatch
     {
         if (MeltdownHandler.Instance != null && MeltdownPlugin.config.ShortenMeltdownTimerOnShipLeave)
         {
-            MeltdownHandler.Instance.meltdownTimer = 3f;
+            var handler = MeltdownHandler.Instance;
+            handler.meltdownTimer = UnityEngine.Mathf.Min(handler.meltdownTimer, 5f);
         }
     }
 }

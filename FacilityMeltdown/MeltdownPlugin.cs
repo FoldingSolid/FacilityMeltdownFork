@@ -41,6 +41,7 @@ public class MeltdownPlugin : BaseUnityPlugin
     internal static MeltdownPlugin instance;
     internal static ManualLogSource logger;
     internal static MeltdownAssets assets { get; private set; }
+    internal static CompanionAssets companion { get; private set; }
     public static bool loadedFully { get; private set; } = false;
 
     internal static MeltdownConfig config { get; set; }
@@ -69,6 +70,12 @@ public class MeltdownPlugin : BaseUnityPlugin
             assets = new MeltdownAssets();
             LogVerbose($"Loaded facilitymeltdown bundle: {assets.facilityExplosionPrefab.name}, {assets.warnings.Length} warning clips, Geiger item {assets.geigerCounterItemDef.itemName}.");
         })) return;
+        companion = CompanionAssets.TryLoad();
+        if (companion != null)
+        {
+            foreach (var source in assets.meltdownHandlerPrefab.GetComponentsInChildren<AudioSource>(true))
+                source.playOnAwake = false;
+        }
         if (!RunLoadStep("LangParser.Init", "Getting possible languages", LangParser.Init)) return;
         if (!RunLoadStep("new MeltdownConfig()", "Setting up config", () => {
             bool migrateLegacyApparatusValue = !Config.ContainsKey(new ConfigDefinition("GameBalance", "ApparatusValueMin"))
