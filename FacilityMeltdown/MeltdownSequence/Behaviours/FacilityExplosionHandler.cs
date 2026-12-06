@@ -1,10 +1,6 @@
-﻿using System;
+﻿using GameNetcodeStuff;
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using FacilityMeltdown.Util;
-using GameNetcodeStuff;
 using UnityEngine;
 using UnityEngine.Rendering.HighDefinition;
 
@@ -14,6 +10,7 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
     {
         PlayerControllerB player;
         float size, time;
+        private readonly HashSet<EnemyAI> enemiesHit = new HashSet<EnemyAI>();
 
         LocalVolumetricFog internalFog;
 
@@ -31,11 +28,10 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
 
             if (MeltdownPlugin.config.ScreenShake)
             {
-                HUDManager.Instance.ShakeCamera(ScreenShakeType.Small);
-                HUDManager.Instance.ShakeCamera(ScreenShakeType.Big);
-                HUDManager.Instance.ShakeCamera(ScreenShakeType.Long);
-                HUDManager.Instance.ShakeCamera(ScreenShakeType.VeryStrong);
+                StartCoroutine(ShakeDuringDetonation());
             }
+
+            ApplyBlastToEnemies(outside: false);
 
             if (!player.isPlayerDead && player.isInsideFactory)
             {
@@ -48,10 +44,54 @@ namespace FacilityMeltdown.MeltdownSequence.Behaviours
             }
         }
 
+        private void ApplyBlastToEnemies(bool outside)
+        {
+            var round = RoundManager.Instance;
+            if (!round)
+                return;
+
+            var enemies = round.SpawnedEnemies;
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                var enemy = enemies[i];
+                if (!enemy || !enemy.IsSpawned || !enemy.IsOwner || enemy.isEnemyDead)
+                    continue;
+
+                if (enemy.isOutside != outside || !enemy.enemyType)
+                    continue;
+
+                if (outside && Vector3.Distance(transform.position, enemy.transform.position) >= size)
+                    continue;
+
+                // Use the normal death behavior when the enemy supports it.
+                // Otherwise, request removal only if its type allows destruction.
+                bool destroy = !enemy.enemyType.canDie;
+                if (destroy && !enemy.enemyType.canBeDestroyed)
+                    continue;
+
+                if (enemiesHit.Add(enemy))
+                    enemy.KillEnemyOnOwnerClient(destroy);
+            }
+        }
+
+        private IEnumerator ShakeDuringDetonation()
+        {
+            var interval = new WaitForSeconds(1f);
+
+            HUDManager.Instance.ShakeCamera(ScreenShakeType.VeryStrong);
+
+            for (int repeat = 0; repeat < 5; repeat++)
+            {
+                yield return interval;
+                HUDManager.Instance.ShakeCamera(ScreenShakeType.VeryStrong);
+            }
+        }
+
         void Update()
         {
             time += Time.deltaTime * 10;
             size = TimeToSize(time);
+            ApplyBlastToEnemies(outside: true);
 
             transform.localScale = Vector3.one * size;
             if (internalFog != null)

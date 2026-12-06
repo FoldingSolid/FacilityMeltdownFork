@@ -17,6 +17,8 @@ LethalResonance supplies the fork's default countdown, warning, and detonation a
 ## What this mod adds
 
 - A configurable meltdown sequence with emergency lights, warning announcements, interior failures, bonus enemy spawns, and a final fireball.
+- During the final three seconds, the sky fades toward its 11 PM lighting and stays dark through takeoff. The moon clock continues normally. Moons already at or past 11 PM keep their lighting.
+- The blast hits enemies inside the facility immediately. Outdoors, it reaches players and enemies as the fireball expands. Enemies that resist both death and removal survive.
 - An optional HUD countdown. It uses the host-selected duration and reaches zero at detonation.
 - A Geiger Counter available from the terminal for 90 credits. Use it to find radiation sources, including the apparatus.
 - The `reactor health` terminal command, which reports remaining time and reactor instability.
@@ -24,7 +26,7 @@ LethalResonance supplies the fork's default countdown, warning, and detonation a
 
 ## Custom sounds
 
-Keep both `facilitymeltdown` and `facilitymeltdownfork` next to `FacilityMeltdown.dll`. The companion bundle supplies the default explosion visual and switches the countdown mix as you move between the facility, outdoors, and the ship. If the companion bundle fails to load, the mod uses the original effects and audio.
+Keep both `facilitymeltdown` and `facilitymeltdownfork` next to `FacilityMeltdown.dll`. The companion bundle supplies the default explosion visual and switches the countdown mix as you move between the facility, outdoors, and the ship. Detonation layers the initial blast with a delayed distant boom and Geiger clicks that fade out. With camera shake enabled, the impact shakes the camera immediately and once a second for the next five seconds. If the companion bundle fails to load, the mod uses the original effects and audio.
 
 [loaforc&#39;s SoundAPI](https://thunderstore.io/c/lethal-company/p/loaforc/loaforcsSoundAPI/) is optional. When installed, it can replace the meltdown music and warning voices through the included mappings and exposes meltdown-state conditions for sound packs. The fork includes its normal music, announcements, shockwave, and explosion sounds without SoundAPI.
 
@@ -51,4 +53,4 @@ The file also contains bonus enemy spawns, emergency lights, required nearby pla
 - Plan your escape route before pulling the apparatus.
 - A player at the ship can use `reactor health` to monitor the remaining time.
 - Facility failures intensify as the reactor destabilizes; the later countdown is deliberately more violent.
-- The ship is safe from the explosion and automatically leaves at detonation. Be aboard before then.
+- Be aboard before the countdown ends. The departing ship protects players from the expanding blast.

@@ -35,6 +35,7 @@ public class MeltdownHandler : NetworkBehaviour
     internal float meltdownTimer;
     bool meltdownStarted = false;
     bool detonated;
+    bool eveningLightingChecked;
     internal LungProp causingLungProp;
 
     GameObject explosion, legacyShockwave;
@@ -435,6 +436,12 @@ public class MeltdownHandler : NetworkBehaviour
         StartOfRound shipManager = StartOfRound.Instance;
 
         meltdownTimer -= Time.deltaTime;
+        if (!eveningLightingChecked && meltdownTimer <= 3f)
+        {
+            eveningLightingChecked = true;
+            MeltdownEveningLighting.Begin(TimeOfDay.Instance, meltdownTimer);
+        }
+
         float volume = MeltdownPlugin.config.MusicVolume / 100f;
         bool audible = Player.isInsideFactory || MeltdownPlugin.config.MusicPlaysOutside;
         if (locationMusic != null)

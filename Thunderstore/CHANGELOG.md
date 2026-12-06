@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added a companion explosion bundle with LethalResonance countdown mixes for the facility, outdoors, and the ship. Early departure fades the countdown audio into its closing section.
+- Layered the detonation with a delayed distant blast and Geiger clicks that play for ten seconds, then fade over the next ten.
+- The final three seconds fade the sky toward 11 PM lighting. The effect carries through detonation and takeoff while the moon clock continues normally.
+- The blast now hits indoor enemies at detonation and outdoor enemies when the fireball reaches them. Enemies that resist both death and removal survive.
+- With camera shake enabled, detonation triggers a strong shake immediately and repeats it once a second for five seconds.
+
 ## v2.7.501 - First Fork Release
 
 - Migrated the fork to Lethal Company v81 and the current DawnLib content API.
