@@ -1,56 +1,70 @@
 # Facility Meltdown Fork
 
-The apparatus was vital to the facility reactor—and you just took it out.
+Pull the apparatus and the reactor starts its countdown. This fork updates loaforc’s Facility Meltdown for Lethal Company v81 and DawnLib, with a new explosion, LethalResonance audio, and more control over the escape. For the Geiger Counter, terminal commands, and escape tips, jump to the [original mod README below](#facility-meltdown).
 
-Removing it begins a facility-wide self-destruct sequence. Escape to the ship before the reactor explodes, or be caught in the fireball. The default countdown is two minutes, but the host can configure it from 60 to 120 seconds.
+## What changed in the fork
 
-This fork is migrated for Lethal Company v81 and is intended as a drop-in replacement for the original Facility Meltdown. It works with vanilla content, most custom moons, and interiors.
+- **Countdown.** The host can set 60–120 seconds (default 120). The optional HUD timer, reactor scans, warnings, and detonation follow the same clock for everyone. With early-departure shortening enabled, taking off skips to the final five seconds and fades the audio into the ending.
+- **Explosion.** A new fireball and recurring shockwaves mark the meltdown. In the last three seconds the sky fades toward 11 PM and stays dark through takeoff. The clock keeps running, and moons already at or past 11 PM keep their lighting. With camera shake enabled, the impact hits immediately and repeats once a second for five seconds.
+- **Blast damage.** Enemies inside the facility are hit at detonation. Outdoors, the expanding blast reaches players and enemies according to distance. Enemies that resist both death and removal survive. Players aboard the departing ship keep their gameplay camera.
+- **Sound.** LethalResonance supplies the default countdown, warnings, and blast audio. The mix changes between the facility, outdoors, and the ship. The explosion adds an impact sound, a distant boom five seconds later, and randomized Geiger clicks that play for ten seconds and fade over the next ten.
+- **Apparatus value.** The host can set a minimum and maximum scrap value, or set both equal for a fixed payout. Everyone gets the same roll for the moon. WeatherRegistry can optionally apply its weather multiplier.
+- **Settings and integrations.** Settings share one file, `me.loaforc.facilitymeltdown.cfg`, which imports older client settings. Use LethalConfig for in-game editing or enable `VerboseLogging` for troubleshooting. SoundAPI supports replacement sounds and meltdown conditions. Diomedes adds meltdown bingo challenges.
+- **Fixes.** Fixed meltdown startup in v81, including failures involving Mirage enemies or a missing WeatherRegistry. Corrected explosion placement, repeat detonations, interior particles, warning volume, radiation detection, and English translation fallback.
 
-### A modded moon turns red
+For manual installs, keep both bundles, `facilitymeltdown` and `facilitymeltdownfork`, beside `FacilityMeltdown.dll`. The build copies both bundles alongside the DLL. The original effects and sounds serve as a fallback if the companion bundle cannot load.
 
-Some custom moon creators do not set up lighting in the same way as vanilla moons. That can make a meltdown tint the moon red. The moon needs explicit support from its creator; Facility Meltdown cannot safely correct every custom lighting setup.
+---
+
+# Facility Meltdown
+
+The apparatus was a vital part of the upkeep of the facility's nuclear reactor - and you just took it out.
+
+With the facility meltdown mod the appartus has a lot more risk (and reward) attached to it. When you take it out the entire facility spirals into a self destruction sequence! You'll have 2 minutes to escape and take off before you get vaporized.
+
+FacilityMeltdown will work with most custom moons and all interiors.
+
+### HELP! When meltdown happenes this modded moon turns red!
+
+This is known and comes from modded moon creators not setting up in the exact way that vanilla moons are setup (which is fine). They will need to add explict support as it's not something I can really fix on my end. If you're a moon creator and this issue is happening to you, ask in my thread on the modded lethal company discord how to add support!
+
+If you are strugling with playing the mod have a look at the bottom of this readme to find some useful tips and tricks. Or you can modify certain things in the config.
 
 ## Credits
 
-LethalResonance supplies the fork's default countdown, warning, and detonation audio. The original bundle includes music and voice lines from Portal 2.
+Music and voice lines come from portal 2. I love portal 2.
 
 ## What this mod adds
 
-- A configurable meltdown sequence with emergency lights, warning announcements, interior failures, bonus enemy spawns, and a final fireball.
-- During the final three seconds, the sky fades toward its 11 PM lighting and stays dark through takeoff. The moon clock continues normally. Moons already at or past 11 PM keep their lighting.
-- The blast hits enemies inside the facility immediately. Outdoors, it reaches players and enemies as the fireball expands. Enemies that resist both death and removal survive.
-- An optional HUD countdown. It uses the host-selected duration and reaches zero at detonation.
-- A Geiger Counter available from the terminal for 90 credits. Use it to find radiation sources, including the apparatus.
-- The `reactor health` terminal command, which reports remaining time and reactor instability.
-- A Mirage compatibility fix: unsupported masked-enemy entries are ignored safely instead of preventing the sequence from starting.
+- A 2 minute meltdown sequence where everything begins to go wrong inside the facility. After the 2 minutes is up the nuclear reactor blows up into a fireball that will engulf you if you aren't fast enough.
+- A new piece of Equipment - the Geiger Counter! For just 90 credits you can be surverying the area for radiation in no time! Use it to find the appartus or other places of radioactive significance.
+- A new terminal command - "reactor health"! When the facility's reactor is melting down you need information! The reactor health command is here to provide you with vital information on how much time left you have until the facility goes catastrophic. It also includes what the company thinks you should do at this moment.
 
-## Custom sounds
+## Custom Music
 
-Keep both `facilitymeltdown` and `facilitymeltdownfork` next to `FacilityMeltdown.dll`. The companion bundle supplies the default explosion visual and switches the countdown mix as you move between the facility, outdoors, and the ship. Detonation layers the initial blast with a delayed distant boom and Geiger clicks that fade out. With camera shake enabled, the impact shakes the camera immediately and once a second for the next five seconds. If the companion bundle fails to load, the mod uses the original effects and audio.
+### with PizzaTowerEscapeMusic
 
-[loaforc&#39;s SoundAPI](https://thunderstore.io/c/lethal-company/p/loaforc/loaforcsSoundAPI/) is optional. When installed, it can replace the meltdown music and warning voices through the included mappings and exposes meltdown-state conditions for sound packs. The fork includes its normal music, announcements, shockwave, and explosion sounds without SoundAPI.
+FacilityMeltdown itself doesn't support custom music. However, this tutorial made by "platinumbin" on Discord shows you how to use the [PizzaTowerEscapeMusic](https://thunderstore.io/c/lethal-company/p/BGN/PizzaTowerEscapeMusic/) mod to add custom music.
+Link to tutorial: https://www.youtube.com/watch?v=D5hKkSLlEhk
 
-### with Diomedes
+### with loaforcsSoundAPI
 
-[Diomedes](https://thunderstore.io/c/lethal-company/p/DiomedesLC/Diomedes/) is optional. When present, FacilityMeltdown adds bingo challenges for triggering a meltdown on any moon, Embrion, Artifice, or Titan.
+[loaforcsSoundAPI](https://thunderstore.io/c/lethal-company/p/loaforc/loaforcsSoundAPI/) is a mod I built specfically for the LR team. There is a template avaliable [here](https://github.com/LoafOrc/loaforcsSoundAPI-examples), otherwise read the [getting started wiki](https://github.com/LoafOrc/loaforcsSoundAPI/wiki/Making-a-simple-Sound%E2%80%90Pack).
+**This tool is still in development and I recommened using PizzaTowerEscapeMusic for now**
+However this comes with the added bonus of being able to use Meltdown's dynamic system of speeding up the warning voice sounds as the meltdown occurs.
 
 ## Config
 
-For troubleshooting, set `VerboseLogging = true` under `[Diagnostics]` in your local `me.loaforc.facilitymeltdown.cfg`. Restart the game, reproduce the issue, and search `BepInEx/LogOutput.log` for `[Verbose]`. Each player controls their own log. The default is `false`.
+All game balance options are synced (only the host needs to edit them, but it wont hurt to have everyone using the same config). Visual and Audio settings are independent of what is synced.
 
-All Facility Meltdown settings live in one file: `me.loaforc.facilitymeltdown.cfg`. On first launch after upgrading, values from the former `me.loaforc.facilitymeltdown.Client.cfg` are copied into that file; the old file is then unused and can be removed.
+### OPTIONAL ingame config editors
 
-Set `ApparatusValueMin` and `ApparatusValueMax` to choose an inclusive apparatus-value range. The selected value is deterministic for that moon, so every player receives the same value. Set both values to the same number to keep a fixed value. WeatherRegistry multiplication, if enabled, is applied afterward.
-
-The file also contains bonus enemy spawns, emergency lights, required nearby players, Maneater behavior, ship-departure countdown shortening, excluded enemies, reactor-health scans, WeatherRegistry value multiplication, meltdown duration, music/announcement volume, outside music, camera shake, particles, the optional countdown HUD, and language. Changes to the duration apply to the next meltdown; every player receives that chosen duration when it starts.
-
-### Optional in-game config editor
-
-[LethalConfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) lets you edit the settings in-game. LethalSettings is not supported by this build.
+[lethalconfig](https://thunderstore.io/c/lethal-company/p/AinaVT/LethalConfig/) or [lethalsettings](https://thunderstore.io/c/lethal-company/p/willis81808/LethalSettings/) will let you edit the settings in-game.
 
 ### Tips and Tricks
 
-- Plan your escape route before pulling the apparatus.
-- A player at the ship can use `reactor health` to monitor the remaining time.
-- Facility failures intensify as the reactor destabilizes; the later countdown is deliberately more violent.
-- Be aboard before the countdown ends. The departing ship protects players from the expanding blast.
+- Make sure you plan your route before you take it. It's most likely you have time to double check you know where to go.
+- Having someone at the ship and running the "reactor health" command can give vital information on how much time you have left.
+- Pay attention to the inside of the facility! As the reactor inside of the facility begins to fail you'll notice more and more explosions happening. You'll also get another radiation warning at exactly halfway.
+- Your ship is safe from the explosion! The ship will automatically take off as the explosion occurs. As long as you are inside the ship before it takes off you will be 100% safe.
+- Lastly is to stay calm! It can be hard with all the enemies, noises and explosions but panicking is the easiest way to lose focus and forget where to go.
