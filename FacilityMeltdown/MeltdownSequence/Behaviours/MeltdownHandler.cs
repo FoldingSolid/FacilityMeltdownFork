@@ -1,22 +1,18 @@
+using Dawn;
+using FacilityMeltdown.API;
+using FacilityMeltdown.Behaviours;
+using FacilityMeltdown.Lang;
+using GameNetcodeStuff;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using FacilityMeltdown.API;
-using FacilityMeltdown.Behaviours;
-using FacilityMeltdown.Lang;
-using FacilityMeltdown.Util;
-using Dawn;
-using GameNetcodeStuff;
-using JetBrains.Annotations;
-using Newtonsoft.Json.Linq;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Audio;
-using UnityEngine.AI;
-using UnityEngine.Experimental.AI;
 using Random = UnityEngine.Random;
 
 namespace FacilityMeltdown.MeltdownSequence.Behaviours;
@@ -436,7 +432,7 @@ public class MeltdownHandler : NetworkBehaviour
         StartOfRound shipManager = StartOfRound.Instance;
 
         meltdownTimer -= Time.deltaTime;
-        if (!eveningLightingChecked && meltdownTimer <= 3f)
+        if (!eveningLightingChecked && meltdownTimer <= 1f)
         {
             eveningLightingChecked = true;
             MeltdownEveningLighting.Begin(TimeOfDay.Instance, meltdownTimer);

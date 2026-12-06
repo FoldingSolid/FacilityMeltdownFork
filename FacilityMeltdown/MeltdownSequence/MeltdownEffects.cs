@@ -1,15 +1,14 @@
 ﻿using FacilityMeltdown.API;
 using FacilityMeltdown.Behaviours;
 using FacilityMeltdown.MeltdownSequence.Behaviours;
-using FacilityMeltdown.Util;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace FacilityMeltdown.MeltdownSequence;
+
 public static class MeltdownEffects
 {
     public static List<(Light light, Color originalColour)> SetupEmergencyLights()
@@ -78,11 +77,15 @@ public static class MeltdownEffects
         MeltdownPlugin.logger.LogDebug("Switching lights ON");
         for (int i = 0; i < RoundManager.Instance.allPoweredLightsAnimators.Count; i++)
         {
-            RoundManager.Instance.allPoweredLightsAnimators[i].SetBool("on", true);
+            var animator = RoundManager.Instance.allPoweredLightsAnimators[i];
+            if (animator)
+                animator.SetBool("on", true);
         }
         for (int i = 0; i < MeltdownMoonMapper.Instance.outsideEmergencyLights.Count; i++)
         {
-            MeltdownMoonMapper.Instance.outsideEmergencyLights[i].color = MeltdownMoonMapper.Instance.outsideEmergencyLightColour;
+            var light = MeltdownMoonMapper.Instance.outsideEmergencyLights[i];
+            if (light)
+                light.color = MeltdownMoonMapper.Instance.outsideEmergencyLightColour;
         }
 
         yield return new WaitForSeconds(onTime);
@@ -90,12 +93,15 @@ public static class MeltdownEffects
 
         for (int i = 0; i < RoundManager.Instance.allPoweredLightsAnimators.Count; i++)
         {
-            RoundManager.Instance.allPoweredLightsAnimators[i].SetBool("on", false);
+            var animator = RoundManager.Instance.allPoweredLightsAnimators[i];
+            if (animator)
+                animator.SetBool("on", false);
         }
 
         foreach ((Light light, Color originalColour) in originalLightColours)
         {
-            light.color = originalColour;
+            if (light)
+                light.color = originalColour;
         }
 
         yield return new WaitForSeconds(offTime);
