@@ -1,27 +1,18 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
-using FacilityMeltdown.Behaviours;
+using Dawn;
 using FacilityMeltdown.Config;
-using FacilityMeltdown.Equipment;
 using FacilityMeltdown.Integrations;
 using FacilityMeltdown.Integrations.SoundAPI;
 using FacilityMeltdown.Lang;
-using FacilityMeltdown.MeltdownSequence.Behaviours;
 using FacilityMeltdown.Util.Attributes;
 using HarmonyLib;
-using LobbyCompatibility.Attributes;
-using LobbyCompatibility.Enums;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using LobbyCompatibility;
 using UnityEngine;
-using UnityEngine.InputSystem.HID;
-using UnityEngine.SceneManagement;
-using Dawn;
 
 namespace FacilityMeltdown;
 
@@ -36,7 +27,7 @@ public class MeltdownPlugin : BaseUnityPlugin
 {
     internal const string modGUID = "me.loaforc.facilitymeltdown";
     internal const string modName = "FacilityMeltdown";
-    internal const string modVersion = "2.7.501";
+    internal const string modVersion = "2.7.502";
 
     internal static MeltdownPlugin instance;
     internal static ManualLogSource logger;
@@ -77,7 +68,8 @@ public class MeltdownPlugin : BaseUnityPlugin
                 source.playOnAwake = false;
         }
         if (!RunLoadStep("LangParser.Init", "Getting possible languages", LangParser.Init)) return;
-        if (!RunLoadStep("new MeltdownConfig()", "Setting up config", () => {
+        if (!RunLoadStep("new MeltdownConfig()", "Setting up config", () =>
+        {
             bool migrateLegacyApparatusValue = !Config.ContainsKey(new ConfigDefinition("GameBalance", "ApparatusValueMin"))
                 && !Config.ContainsKey(new ConfigDefinition("GameBalance", "ApparatusValueMax"));
             bool migrateLegacyClientSettings = !Config.ContainsKey(new ConfigDefinition("Audio", "MusicVolume"));
@@ -152,7 +144,7 @@ public class MeltdownPlugin : BaseUnityPlugin
         };
     }
 
-    
+
     void OnDisable()
     {
         if (!loadedFully)
@@ -175,8 +167,10 @@ public class MeltdownPlugin : BaseUnityPlugin
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    void RegisterPatches() {
-        foreach (Type harmonyPatchHandler in Assembly.GetExecutingAssembly().GetLoadableTypes().Where(t => t.IsClass && t.Namespace == "FacilityMeltdown.Patches")) {
+    void RegisterPatches()
+    {
+        foreach (Type harmonyPatchHandler in Assembly.GetExecutingAssembly().GetLoadableTypes().Where(t => t.IsClass && t.Namespace == "FacilityMeltdown.Patches"))
+        {
             logger.LogDebug("Registering Patch handler: " + harmonyPatchHandler.Name);
             harmony.PatchAll(harmonyPatchHandler);
         }

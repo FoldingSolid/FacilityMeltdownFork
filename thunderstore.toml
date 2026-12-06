@@ -4,7 +4,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "FoldingSolid"
 name = "FacilityMeltdownFork"
-versionNumber = "2.7.501"
+versionNumber = "2.7.502"
 description = "A fork of FacilityMeltdown by loafc. Now including bug fixes and updates for Lethal Company v81."
 websiteUrl = "https://github.com/FoldingSolid/FacilityMeltdownFork"
 containsNsfwContent = false

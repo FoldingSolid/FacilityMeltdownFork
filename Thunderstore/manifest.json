@@ -1,6 +1,6 @@
 {
   "name": "FacilityMeltdownFork",
-  "version_number": "2.7.501",
+  "version_number": "2.7.502",
   "website_url": "https://github.com/FoldingSolid/FacilityMeltdownFork",
   "description": "A fork of FacilityMeltdown by loafc, with bug fixes and updates for Lethal Company v81.",
   "dependencies": [

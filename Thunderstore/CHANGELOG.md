@@ -4,7 +4,6 @@
 
 - The sky now starts fading toward night one second before detonation, down from three seconds.
 - Fixed an error that could interrupt emergency light flashes if a light or its animator was missing or destroyed during the flashing sequence.
-- Shortened the time in which the meltdown skips to when leaving the moon early from; 3 seconds to 1 second.
 
 ## v2.7.501 - First Fork Release
 
